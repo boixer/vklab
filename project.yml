@@ -18,9 +18,14 @@ targets:
     type: application
     platform: iOS
     sources:
-      - path: Sources/VKMusicLab
+      - path: .
+        excludes:
+          - "README.md"
+          - "project.yml"
+          - "build/**"
+          - ".github/**"
     info:
-      path: Sources/VKMusicLab/Info.plist
+      path: Info.plist
       properties:
         CFBundleDisplayName: "VK Music Lab"
         UIBackgroundModes:
