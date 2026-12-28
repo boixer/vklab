@@ -1,0 +1,33 @@
+workflows:
+  ios-unsigned-ipa:
+    name: Build unsigned iOS IPA
+    max_build_duration: 45
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    scripts:
+      - name: Install XcodeGen and generate project
+        script: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Build unsigned archive
+        script: |
+          set -e
+          xcodebuild archive \
+            -project VKMusicLab.xcodeproj \
+            -scheme VKMusicLab \
+            -sdk iphoneos \
+            -configuration Release \
+            -archivePath build/VKMusicLab.xcarchive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_IDENTITY=""
+      - name: Package IPA
+        script: |
+          set -e
+          mkdir -p build/ipa/Payload
+          cp -R build/VKMusicLab.xcarchive/Products/Applications/VKMusicLab.app build/ipa/Payload/
+          cd build/ipa
+          zip -qry ../VKMusicLab-unsigned.ipa Payload
+    artifacts:
+      - build/VKMusicLab-unsigned.ipa
